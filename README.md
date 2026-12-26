@@ -1,4 +1,4 @@
-# Lanternroad: Courier of the Ember Isles — Open-World Isometric Delivery Adventure with Hot-Air Balloon, Sailboats, Pet Fox, Market Towns, Live A* Routes, Scooter & 6 Beacons
+# Lanternroad: Courier of the Ember Isles — Isometric Open-World Delivery Adventure with Day-Night Cycle, Pet Fox, Scooter & Six Beacons
 
 [![make.fun bounty](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/Khanhduy203/best-open-world-game-20261224-0000/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)

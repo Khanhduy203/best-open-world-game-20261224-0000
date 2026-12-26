@@ -357,9 +357,10 @@
       ctx.restore();
     }
     if (state.quest.dialogue) {
-      panel(ctx, 240, VIEW_H - 196, 800, 76, 16);
-      ctx.fillStyle = '#FFC857'; ctx.fillRect(240, VIEW_H - 196, 8, 76);
-      wrapText(ctx, state.quest.dialogue, 272, VIEW_H - 164, 740, 26, '20px Georgia, serif', '#FFF8E6');
+      var dlgH = state.quest.dialogue.length < 72 ? 52 : 76;
+      panel(ctx, 240, VIEW_H - 120 - dlgH, 800, dlgH, 16);
+      ctx.fillStyle = '#FFC857'; ctx.fillRect(240, VIEW_H - 120 - dlgH, 8, dlgH);
+      wrapText(ctx, state.quest.dialogue, 272, VIEW_H - 88 - dlgH, 740, 26, '20px Georgia, serif', '#FFF8E6');
     }
     if (state.quest.toast) {
       ctx.font = 'bold 19px Georgia, serif';

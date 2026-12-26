@@ -6,9 +6,9 @@
 
   // Per-landmark label offsets (px) so names never collide on the parchment.
   var LABEL_OFFSETS = {
-    lighthouse: [-6, 26], clocktower: [-34, -20], windmill: [-8, 24], bridge: [34, -16],
-    observatory: [-16, -16], springs: [18, 14], stones: [-6, -16], shrine: [0, -18],
-    mine: [30, 24], lookout: [-14, -14], obelisk: [14, 6], arch: [18, 16]
+    lighthouse: [-16, -20], clocktower: [-34, -20], windmill: [-8, 24], bridge: [-6, -20],
+    observatory: [-16, -16], springs: [-34, 18], stones: [-6, -16], shrine: [0, -18],
+    mine: [30, 24], lookout: [-14, -14], obelisk: [0, -22], arch: [36, 16]
   };
 
   function draw(ctx, view, state) {
@@ -72,11 +72,11 @@
     ctx.globalAlpha = 0.85;
     var zoneLabels = [
       ['Harbor Town', 21, 52], ['Old Town', 31, 45], ['Farmlands', 17, 47.5],
-      ['Whisperwood', 38, 6.6], ['Frostpeak', 63, 8.8], ['Ember Dunes', 64, 52], ['Lantern Marsh', 53, 68]
+      ['Whisperwood', 38, 4.2], ['Frostpeak', 65, 5.6], ['Ember Dunes', 70, 59], ['Lantern Marsh', 53, 68]
     ];
     zoneLabels.forEach(function (z) {
       var p = mp(z[1], z[2]);
-      ctx.font = 'italic bold 19px Georgia, serif';
+      ctx.font = 'italic bold 21px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(243,226,184,0.85)'; ctx.lineJoin = 'round';
       ctx.strokeText(z[0], p.x, p.y);
@@ -96,7 +96,8 @@
       ctx.setLineDash([]);
     }
 
-    // Landmarks: gold star + name.
+    // Landmarks: gold star now, name labels after all icons so nothing covers the text.
+    var labelJobs = [];
     LR.LANDMARKS.forEach(function (lm) {
       var p = mp(lm.x, lm.y);
       ctx.fillStyle = '#C8553D';
@@ -104,15 +105,7 @@
       ctx.beginPath(); ctx.arc(p.x, p.y, lm.major ? 6 : 4.6, 0, 6.29); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#FFC857';
       ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, 6.29); ctx.fill();
-      var off = LABEL_OFFSETS[lm.id] || [10, -8];
-      ctx.font = 'bold 15.5px Georgia, serif';
-      ctx.textAlign = off[0] < -20 ? 'right' : 'left';
-      if (Math.abs(off[0]) <= 20) ctx.textAlign = 'center';
-      ctx.lineWidth = 4.4; ctx.strokeStyle = 'rgba(243,226,184,0.92)'; ctx.lineJoin = 'round';
-      var lx = p.x + off[0], ly = p.y + off[1];
-      ctx.strokeText(lm.name, lx, ly);
-      ctx.fillStyle = '#3D2B23';
-      ctx.fillText(lm.name, lx, ly);
+      labelJobs.push({ lm: lm, p: p });
     });
 
     // Beacons + fuel pumps.
@@ -155,6 +148,19 @@
     ctx.fillStyle = '#FFF8E6';
     ctx.beginPath(); ctx.ellipse(balloonP.x, balloonP.y - 6, 3.4, 9.5, 0, 0, 6.29); ctx.fill();
     ctx.fillStyle = '#8A5A33'; ctx.fillRect(balloonP.x - 3.5, balloonP.y + 5, 7, 5);
+
+    labelJobs.forEach(function (job) {
+      var lm = job.lm, p = job.p;
+      var off = LABEL_OFFSETS[lm.id] || [10, -8];
+      ctx.font = lm.major ? 'bold 18px Georgia, serif' : 'bold 16.5px Georgia, serif';
+      ctx.textAlign = off[0] < -20 ? 'right' : 'left';
+      if (Math.abs(off[0]) <= 20) ctx.textAlign = 'center';
+      ctx.lineWidth = 4.4; ctx.strokeStyle = 'rgba(243,226,184,0.92)'; ctx.lineJoin = 'round';
+      var lx = p.x + off[0], ly = p.y + off[1];
+      ctx.strokeText(lm.name, lx, ly);
+      ctx.fillStyle = '#3D2B23';
+      ctx.fillText(lm.name, lx, ly);
+    });
 
     // Objective diamond + player arrow.
     var objective = LR.quests.objective(state.quest, state.player);

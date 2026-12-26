@@ -131,10 +131,10 @@
     if (!path || path.length < 2) return;
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(20,60,80,0.55)'; ctx.lineWidth = 11;
+    ctx.strokeStyle = 'rgba(20,60,80,0.45)'; ctx.lineWidth = 8;
     tracePath(ctx, path, 3); ctx.stroke();
-    ctx.strokeStyle = P.route; ctx.lineWidth = 7;
-    ctx.shadowColor = P.route; ctx.shadowBlur = 12;
+    ctx.strokeStyle = P.route; ctx.lineWidth = 5;
+    ctx.shadowColor = P.route; ctx.shadowBlur = 7;
     ctx.setLineDash([16, 11]);
     ctx.lineDashOffset = -view.time * 46;
     tracePath(ctx, path, 3); ctx.stroke();
@@ -852,7 +852,7 @@
     });
 
     // Second route pass over decks and rails: the ribbon never breaks.
-    ctx.save(); ctx.globalAlpha = 0.62;
+    ctx.save(); ctx.globalAlpha = 0.45;
     drawRoute(ctx, view, state.routePath);
     ctx.restore();
 
@@ -860,7 +860,8 @@
     LR.life.drawSwags(ctx, view.time);
     LR.life.drawBalloon(ctx, view, state);
 
-    // Hero nameplate: who you are, readable in any screenshot.
+    // Hero nameplate in live play; staged screenshots stay clean (hero reads by scarf + lantern + gold ring).
+    if (!state.staged) {
     var heroP = LR.iso(state.player.x, state.player.y);
     var plateY = heroP.y - (LR.vehicle.mounted ? 118 : 96);
     ctx.font = 'bold 14px Georgia, serif';
@@ -878,6 +879,7 @@
     ctx.beginPath();
     ctx.moveTo(heroP.x - 6, plateY + 9); ctx.lineTo(heroP.x + 6, plateY + 9);
     ctx.lineTo(heroP.x, plateY + 18); ctx.closePath(); ctx.fill();
+    }
 
     // Seagulls above the harbor.
     LR.entities.gulls.forEach(function (g) {
@@ -940,7 +942,9 @@
     }
     var glowStrength = 0.25 + darkness * 0.75 + golden * 0.3;
     var playerScreen = toScreen(view, state.player.x, state.player.y);
-    glow(playerScreen.x - 12, playerScreen.y - 44, 105, 0.42 * glowStrength);
+    glow(playerScreen.x - 12, playerScreen.y - 44, 132, 0.5 * glowStrength);
+    var petScreen = toScreen(view, LR.life.pet.x, LR.life.pet.y);
+    glow(petScreen.x, petScreen.y - 16, 50, 0.26 * glowStrength);
     world.lamps.forEach(function (l) {
       var s = toScreen(view, l.x, l.y);
       if (s.x < -80 || s.x > VIEW_W + 80 || s.y < -80 || s.y > VIEW_H + 80) return;
@@ -950,7 +954,7 @@
       var s = toScreen(view, b.x, b.y);
       if (s.x < -160 || s.x > VIEW_W + 160 || s.y < -400 || s.y > VIEW_H + 80) return;
       if (b.lit) {
-        glow(s.x, s.y - 68 * view.zoom, 130 * view.zoom, 0.5 * glowStrength);
+        glow(s.x, s.y - 68 * view.zoom, 170 * view.zoom, 0.68 * glowStrength);
         // pillar of light into the sky
         var beamGrad = ctx.createLinearGradient(0, s.y - 70 * view.zoom, 0, s.y - 460 * view.zoom);
         beamGrad.addColorStop(0, 'rgba(255,210,110,' + (0.55 * glowStrength) + ')');
@@ -995,7 +999,7 @@
       }
     }
 
-    // Moon + stars once it is properly dark.
+    // Stars once it is properly dark (no moon disc: in isometric view it read as floating on the sea).
     if (darkness > 0.45) {
       for (var sti = 0; sti < 90; sti++) {
         var stx = LR.hash2(sti, 5, 2) * VIEW_W;
@@ -1004,16 +1008,6 @@
         ctx.fillStyle = 'rgba(255,248,230,' + (0.8 * tw2 * darkness) + ')';
         ctx.beginPath(); ctx.arc(stx, sty, sti % 7 === 0 ? 2.2 : 1.3, 0, 6.29); ctx.fill();
       }
-      var moonX = 922, moonY = 82;
-      var moonGlow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 90);
-      moonGlow.addColorStop(0, 'rgba(255,244,200,0.5)');
-      moonGlow.addColorStop(1, 'rgba(255,244,200,0)');
-      ctx.fillStyle = moonGlow;
-      ctx.beginPath(); ctx.arc(moonX, moonY, 90, 0, 6.29); ctx.fill();
-      ctx.fillStyle = '#FFF3C4';
-      ctx.beginPath(); ctx.arc(moonX, moonY, 27, 0, 6.29); ctx.fill();
-      ctx.fillStyle = 'rgba(16,24,64,0.92)';
-      ctx.beginPath(); ctx.arc(moonX + 13, moonY - 7, 23, 0, 6.29); ctx.fill();
     }
 
     // Grey wolves at the treeline, kept back by the lantern light.
@@ -1064,6 +1058,8 @@
       var s = toScreen(view, e.lm.x + 0.5, e.lm.y + 0.5);
       var ly = s.y - (LANDMARK_LABEL_LIFT[e.lm.kind] || 120) * view.zoom;
       if (s.x < 150 || s.x > VIEW_W - 150 || ly < 66 || ly > VIEW_H - 150 || s.y > VIEW_H + 30) return;
+      if (s.x < 440 && ly < 152) return; // keep clear of the quest tracker
+      if (s.x > 970 && ly < 385) return; // keep clear of minimap + clock
       var label = e.lm.name;
       var distText = Math.round(e.dist * 10) + ' m';
       ctx.textAlign = 'center';

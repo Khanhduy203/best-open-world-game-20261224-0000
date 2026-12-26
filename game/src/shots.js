@@ -51,20 +51,20 @@
       LR.day.setTime(16, 40); LR.day.weather = 'clear';
       placePlayer(state, 19.0, 60.3, 0.7, -0.7);
       LR.life.pet.x = 17.9; LR.life.pet.y = 61.5; LR.life.pet.facing = 1;
-      state.balloon = { x: 18.3, y: 54.7 };
+      state.balloon = { x: 16.9, y: 53.3, alt: 96 };
       LR.vehicle.reset(20.6, 61.6);
       LR.vehicle.angle = 0.45;
       q.step = 0; q.shards = 2; q.letters = 1;
       q.routeOverride = { x: 42, y: 38 }; // Great Bridge
-      LR.quests.say(q, LR.quests.STEPS[0].dialogue, 999);
+      LR.quests.say(q, 'Ines: "Take my satchel — the beacons must burn tonight!"', 999);
       state.bubble = { x: 19.2, y: 59.2, text: 'Courier! Over here!' };
-      state.prompt = 'E  Talk to Harbormaster Ines';
+      state.prompt = null;
       state.zoneBanner = 'Harbor Town';
       state.zoneBannerTimer = 999;
-      state.showControls = true;
+      state.showControls = false;
       markExploredDisc(state, 20, 58, 13);
       markExploredDisc(state, 26, 50, 8);
-      return { x: 16.4, y: 58.3, zoom: 1.16 };
+      return { x: 16.7, y: 58.3, zoom: 1.4 };
     }
     if (n === 2) {
       // Parchment map over the live Old Town; route plotted to the Copper Mine.
@@ -95,7 +95,7 @@
       placePlayer(state, 41.6, 38.4, 1, 0.12);
       state.player.moving = true;
       LR.life.pet.x = 40.2; LR.life.pet.y = 39.7; LR.life.pet.facing = 1;
-      state.balloon = { x: 49.2, y: 34.0 };
+      state.balloon = { x: 44.9, y: 34.3, alt: 92 };
       LR.vehicle.reset(41.6, 38.4);
       LR.vehicle.mounted = true;
       LR.vehicle.unlocked = true;
@@ -127,7 +127,7 @@
       markExploredDisc(state, 20, 58, 14);
       markExploredDisc(state, 35, 38, 15);
       markExploredDisc(state, 46, 39, 12);
-      return { x: 43.9, y: 37.3, zoom: 1.14 };
+      return { x: 41.2, y: 37.9, zoom: 1.4 };
     }
     // Shot 4 — night at the Stone Circle, fourth beacon just lit.
     LR.day.setTime(21, 35); LR.day.weather = 'clear';
@@ -143,11 +143,9 @@
     LR.world.beacons[1].lit = true;
     LR.world.beacons[2].lit = true; // Stone Circle beacon, beam up
     LR.world.beacons[3].lit = true;
-    LR.quests.popup(q, '+1 Ember Shard', 38.6, 18.2);
-    q.popups[0].life = 999; q.popups[0].maxLife = 999;
-    LR.quests.say(q, 'Wren: "Four beacons burn, courier. The wolves keep their distance from a lit lantern."', 999);
+    q.dialogue = null;
     state.wolves = [
-      { x: 33.4, y: 11.2, facing: 1 }, { x: 45.6, y: 12.4, facing: -1 },
+      { x: 29.8, y: 15.8, facing: 1 }, { x: 45.6, y: 12.4, facing: -1 },
       { x: 32.2, y: 19.4, facing: 1 }
     ];
     state.zoneBanner = 'Whisperwood';
@@ -156,7 +154,7 @@
     markExploredDisc(state, 35, 38, 15);
     markExploredDisc(state, 38, 18, 14);
     markExploredDisc(state, 56, 20, 11);
-    return { x: 37.8, y: 14.6, zoom: 1.16 };
+    return { x: 37.6, y: 15.4, zoom: 1.34 };
   }
 
   LR.shots = { applyShot: applyShot };

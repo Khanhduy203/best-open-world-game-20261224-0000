@@ -191,7 +191,7 @@
     var tile = balloonTile(state, view.time);
     var p = LR.iso(tile.x, tile.y);
     var bob = Math.sin(view.time * 0.8) * 7;
-    var x = p.x, y = p.y - 215 + bob;
+    var x = p.x, y = p.y - 215 + (tile.alt || 0) + bob;
     // ground shadow so it reads as flying, not pasted on
     ctx.fillStyle = 'rgba(20,33,61,0.20)';
     ctx.beginPath(); ctx.ellipse(p.x + 26, p.y + 8, 34, 11, 0, 0, 6.29); ctx.fill();
