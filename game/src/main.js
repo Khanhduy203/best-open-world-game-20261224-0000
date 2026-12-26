@@ -35,7 +35,7 @@
 
   // Recompute the cyan A* route from the player to the current objective.
   function recomputeRoute() {
-    var objective = state.clickTarget || LR.quests.objective(state.quest, state.player);
+    var objective = state.clickTarget || state.quest.routeOverride || LR.quests.objective(state.quest, state.player);
     if (!objective) { state.routePath = null; return; }
     var raw = LR.route.findRoute(LR.world.grid, LR.W, LR.H, state.player, objective);
     state.routePath = raw ? LR.route.smoothRoute(raw) : null;
@@ -52,6 +52,7 @@
   function applyShot(n) {
     var camTile = LR.shots.applyShot(n, state);
     state.staged = true;
+    view.zoom = camTile.zoom || 1.12;
     snapCameraTo(camTile.x, camTile.y);
     recomputeRoute();
   }
@@ -211,6 +212,7 @@
     state.elapsed += dt;
     if (!state.staged) LR.day.update(dt, rng);
     LR.entities.update(dt);
+    LR.life.update(dt, state);
     updateMovement(dt);
     if (!keys.shift || LR.vehicle.mounted) {
       state.player.stamina = Math.min(100, state.player.stamina + dt * 14);
@@ -248,7 +250,7 @@
 
     // Keep the route fresh as the player moves / objective changes.
     state.routeTimer -= dt;
-    var objective = state.clickTarget || LR.quests.objective(state.quest, state.player);
+    var objective = state.clickTarget || state.quest.routeOverride || LR.quests.objective(state.quest, state.player);
     var objectiveKey = objective ? objective.x + ',' + objective.y : 'none';
     if (state.routeTimer <= 0 || objectiveKey !== state.lastObjectiveKey) {
       state.routeTimer = 1.4;
@@ -333,6 +335,7 @@
     applyShot(1);
     state.staged = false;               // live game from the same opening frame
     state.quest.dialogueTimer = 8;
+    state.zoneBannerTimer = 3.2;
     state.controlsTimer = 10;
     state.currentZone = 'Harbor Town';
   }

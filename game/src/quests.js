@@ -57,7 +57,6 @@
 
   // Objective tile for route/minimap/compass; beacons step points at the nearest unlit one.
   quests.objective = function (state, player) {
-    if (state.routeOverride) return state.routeOverride;
     if (state.timed.active) {
       return state.timed.phase === 'toPickup' ? { x: 36.5, y: 39.5 } : { x: 27, y: 19 };
     }

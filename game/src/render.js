@@ -131,9 +131,9 @@
     if (!path || path.length < 2) return;
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(20,60,80,0.55)'; ctx.lineWidth = 9;
+    ctx.strokeStyle = 'rgba(20,60,80,0.55)'; ctx.lineWidth = 11;
     tracePath(ctx, path, 3); ctx.stroke();
-    ctx.strokeStyle = P.route; ctx.lineWidth = 5.5;
+    ctx.strokeStyle = P.route; ctx.lineWidth = 7;
     ctx.shadowColor = P.route; ctx.shadowBlur = 12;
     ctx.setLineDash([16, 11]);
     ctx.lineDashOffset = -view.time * 46;
@@ -594,7 +594,7 @@
   }
 
   var LANDMARK_LABEL_LIFT = {
-    lighthouse: 222, clocktower: 200, windmill: 188, bridge: 96, observatory: 150,
+    lighthouse: 222, clocktower: 200, windmill: 188, bridge: 160, observatory: 150,
     springs: 84, stones: 118, shrine: 142, mine: 112, lookout: 164, obelisk: 160, arch: 118
   };
 
@@ -744,6 +744,9 @@
     LR.entities.villagers.forEach(function (v) { add('npc', v.x, v.y, v); });
     LR.entities.questNpcs.forEach(function (n) { add('npc', n.x, n.y, n); });
     LR.entities.animals.forEach(function (a) { add('animal', a.x, a.y, a); });
+    LR.life.boats.forEach(function (b) { add('boat', b.x, b.y, b); });
+    LR.life.stalls.forEach(function (s) { add('stall', s.x, s.y, s); });
+    add('pet', LR.life.pet.x, LR.life.pet.y, null);
     add('postbox', 36.5, 39.5, null);
     if (!LR.vehicle.mounted) add('scooter', LR.vehicle.x, LR.vehicle.y, null);
     add('player', state.player.x, state.player.y, null);
@@ -791,6 +794,9 @@
           ctx.fillText('POST', p.x, p.y - 16);
           break;
         case 'animal': LR.entities.drawAnimal(ctx, p.x, p.y, item.ref); break;
+        case 'boat': LR.life.drawBoat(ctx, p.x, p.y, item.ref, view.time); break;
+        case 'stall': LR.life.drawStall(ctx, p.x, p.y, item.ref, view.time); break;
+        case 'pet': LR.life.drawPet(ctx, p.x, p.y, view.time); break;
         case 'npc': {
           var n = item.ref;
           LR.entities.drawPerson(ctx, p.x, p.y, {
@@ -814,6 +820,12 @@
           break;
         case 'player': {
           var pl = state.player;
+          // pulsing gold ring under the hero: the eye lands here first
+          var ringPulse = 1 + Math.sin(view.time * 4) * 0.07;
+          ctx.strokeStyle = 'rgba(255,200,87,0.95)'; ctx.lineWidth = 3.4;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, 27 * ringPulse, 11 * ringPulse, 0, 0, 6.29); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,248,230,0.65)'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, 33 * ringPulse, 13.5 * ringPulse, 0, 0, 6.29); ctx.stroke();
           if (LR.vehicle.mounted) {
             // dust trail under the scooter
             LR.vehicle.dust.forEach(function (dust) {
@@ -822,22 +834,50 @@
               ctx.beginPath(); ctx.arc(dp.x, dp.y - 6, dust.r, 0, 6.29); ctx.fill();
             });
             LR.vehicle.draw(ctx, p.x, p.y, view.time);
-            LR.entities.drawPerson(ctx, p.x - 2, p.y - 26, {
-              tunic: '#2E8B8B', skin: '#F1C27D', hair: '#3B2A20', hat: 'cap',
+            LR.entities.drawPerson(ctx, p.x - 2, p.y - 30, {
+              tunic: '#1F7A7A', skin: '#F1C27D', hair: '#3B2A20', hat: 'cap',
               facing: pl.facing, moving: false, phase: view.time * 2,
-              scarf: true, lantern: true, satchel: state.quest.hasSatchel, scale: 1.12
+              scarf: true, lantern: true, satchel: true, hero: true, scale: 1.38
             });
           } else {
             LR.entities.drawPerson(ctx, p.x, p.y, {
-              tunic: '#2E8B8B', skin: '#F1C27D', hair: '#3B2A20', hat: 'cap',
+              tunic: '#1F7A7A', skin: '#F1C27D', hair: '#3B2A20', hat: 'cap',
               facing: pl.facing, moving: pl.moving, phase: pl.phase,
-              scarf: true, lantern: true, satchel: state.quest.hasSatchel, scale: 1.18
+              scarf: true, lantern: true, satchel: true, hero: true, scale: 1.48
             });
           }
           break;
         }
       }
     });
+
+    // Second route pass over decks and rails: the ribbon never breaks.
+    ctx.save(); ctx.globalAlpha = 0.62;
+    drawRoute(ctx, view, state.routePath);
+    ctx.restore();
+
+    // String lights over the lanes, then the balloon above everything.
+    LR.life.drawSwags(ctx, view.time);
+    LR.life.drawBalloon(ctx, view, state);
+
+    // Hero nameplate: who you are, readable in any screenshot.
+    var heroP = LR.iso(state.player.x, state.player.y);
+    var plateY = heroP.y - (LR.vehicle.mounted ? 118 : 96);
+    ctx.font = 'bold 14px Georgia, serif';
+    var plateW = ctx.measureText('YOU · COURIER').width + 24;
+    ctx.fillStyle = 'rgba(20,33,61,0.88)';
+    ctx.strokeStyle = '#FFC857'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(heroP.x - plateW / 2, plateY - 15, plateW, 24, 12);
+    else ctx.rect(heroP.x - plateW / 2, plateY - 15, plateW, 24);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFC857'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('YOU · COURIER', heroP.x, plateY - 2);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.moveTo(heroP.x - 6, plateY + 9); ctx.lineTo(heroP.x + 6, plateY + 9);
+    ctx.lineTo(heroP.x, plateY + 18); ctx.closePath(); ctx.fill();
 
     // Seagulls above the harbor.
     LR.entities.gulls.forEach(function (g) {
@@ -929,9 +969,22 @@
     LR.vehicle.drawHeadlight(ctx, playerScreen.x, playerScreen.y, darkness);
     ctx.restore();
 
+    // Ember motes drift through golden light.
+    if (golden > 0.25) {
+      for (var mi = 0; mi < 42; mi++) {
+        var mx2 = state.player.x + (LR.hash2(mi, 4, 6) - 0.5) * 30 + Math.sin(view.time * 0.5 + mi * 2.1) * 2;
+        var my2 = state.player.y + (LR.hash2(mi, 7, 3) - 0.5) * 30 + Math.cos(view.time * 0.4 + mi * 1.7) * 2;
+        var ms = toScreen(view, mx2, my2);
+        if (ms.x < 0 || ms.x > VIEW_W || ms.y < 0 || ms.y > VIEW_H) continue;
+        ctx.fillStyle = 'rgba(255,200,87,' + (0.55 * golden) + ')';
+        ctx.beginPath();
+        ctx.arc(ms.x, ms.y - 30 - (view.time * 9 + mi * 37) % 90, 2.4, 0, 6.29); ctx.fill();
+      }
+    }
+
     // Fireflies drift in the dark (forest + around the player).
     if (darkness > 0.35) {
-      for (var fi = 0; fi < 46; fi++) {
+      for (var fi = 0; fi < 80; fi++) {
         var fx = state.player.x + (LR.hash2(fi, 3, 9) - 0.5) * 26 + Math.sin(view.time * 0.7 + fi * 2.4) * 1.6;
         var fy = state.player.y + (LR.hash2(fi, 8, 4) - 0.5) * 26 + Math.cos(view.time * 0.55 + fi * 1.9) * 1.6;
         var fs = toScreen(view, fx, fy);
@@ -942,27 +995,32 @@
       }
     }
 
-    // Wolf eyes at the treeline (staged night scene / deep Whisperwood at night).
+    // Moon + stars once it is properly dark.
+    if (darkness > 0.45) {
+      for (var sti = 0; sti < 90; sti++) {
+        var stx = LR.hash2(sti, 5, 2) * VIEW_W;
+        var sty = LR.hash2(sti, 9, 7) * 300;
+        var tw2 = 0.35 + 0.65 * Math.abs(Math.sin(view.time * 1.6 + sti * 2.3));
+        ctx.fillStyle = 'rgba(255,248,230,' + (0.8 * tw2 * darkness) + ')';
+        ctx.beginPath(); ctx.arc(stx, sty, sti % 7 === 0 ? 2.2 : 1.3, 0, 6.29); ctx.fill();
+      }
+      var moonX = 922, moonY = 82;
+      var moonGlow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 90);
+      moonGlow.addColorStop(0, 'rgba(255,244,200,0.5)');
+      moonGlow.addColorStop(1, 'rgba(255,244,200,0)');
+      ctx.fillStyle = moonGlow;
+      ctx.beginPath(); ctx.arc(moonX, moonY, 90, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#FFF3C4';
+      ctx.beginPath(); ctx.arc(moonX, moonY, 27, 0, 6.29); ctx.fill();
+      ctx.fillStyle = 'rgba(16,24,64,0.92)';
+      ctx.beginPath(); ctx.arc(moonX + 13, moonY - 7, 23, 0, 6.29); ctx.fill();
+    }
+
+    // Grey wolves at the treeline, kept back by the lantern light.
     if (state.wolves) {
       state.wolves.forEach(function (w, wi) {
         var ws = toScreen(view, w.x, w.y);
-        ctx.fillStyle = 'rgba(18,22,38,0.92)';
-        ctx.beginPath(); ctx.ellipse(ws.x, ws.y - 14, 26, 13, 0, 0, 6.29); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(ws.x + 24, ws.y - 24, 11, 8, 0.3, 0, 6.29); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(ws.x + 30, ws.y - 28); ctx.lineTo(ws.x + 46, ws.y - 20); ctx.lineTo(ws.x + 31, ws.y - 17);
-        ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(ws.x + 17, ws.y - 30); ctx.lineTo(ws.x + 20, ws.y - 40); ctx.lineTo(ws.x + 24, ws.y - 31);
-        ctx.moveTo(ws.x + 25, ws.y - 31); ctx.lineTo(ws.x + 29, ws.y - 41); ctx.lineTo(ws.x + 32, ws.y - 30);
-        ctx.fill();
-        ctx.fillRect(ws.x - 18, ws.y - 8, 5, 10); ctx.fillRect(ws.x + 12, ws.y - 8, 5, 10);
-        ctx.strokeStyle = 'rgba(18,22,38,0.92)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(ws.x - 24, ws.y - 18); ctx.lineTo(ws.x - 38, ws.y - 8); ctx.stroke();
-        var blink = Math.sin(view.time * 0.9 + wi * 2.7) > -0.92 ? 1 : 0.12;
-        ctx.fillStyle = 'rgba(255,210,90,' + blink + ')';
-        ctx.beginPath(); ctx.arc(ws.x + 27, ws.y - 26, 2.4, 0, 6.29); ctx.fill();
-        ctx.beginPath(); ctx.arc(ws.x + 33, ws.y - 25, 2.4, 0, 6.29); ctx.fill();
+        LR.life.drawWolf(ctx, ws.x, ws.y, w, view.time, wi);
       });
     }
 
@@ -1005,7 +1063,7 @@
     labelled.forEach(function (e) {
       var s = toScreen(view, e.lm.x + 0.5, e.lm.y + 0.5);
       var ly = s.y - (LANDMARK_LABEL_LIFT[e.lm.kind] || 120) * view.zoom;
-      if (s.x < -140 || s.x > VIEW_W + 140 || ly < 66 || ly > VIEW_H - 150 || s.y > VIEW_H + 30) return;
+      if (s.x < 150 || s.x > VIEW_W - 150 || ly < 66 || ly > VIEW_H - 150 || s.y > VIEW_H + 30) return;
       var label = e.lm.name;
       var distText = Math.round(e.dist * 10) + ' m';
       ctx.textAlign = 'center';

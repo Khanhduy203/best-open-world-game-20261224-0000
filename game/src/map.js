@@ -6,9 +6,9 @@
 
   // Per-landmark label offsets (px) so names never collide on the parchment.
   var LABEL_OFFSETS = {
-    lighthouse: [-6, 26], clocktower: [0, -18], windmill: [-8, 24], bridge: [16, -14],
+    lighthouse: [-6, 26], clocktower: [-34, -20], windmill: [-8, 24], bridge: [34, -16],
     observatory: [-16, -16], springs: [18, 14], stones: [-6, -16], shrine: [0, -18],
-    mine: [14, 18], lookout: [-14, -14], obelisk: [14, 6], arch: [18, 16]
+    mine: [30, 24], lookout: [-14, -14], obelisk: [14, 6], arch: [18, 16]
   };
 
   function draw(ctx, view, state) {
@@ -72,7 +72,7 @@
     ctx.globalAlpha = 0.85;
     var zoneLabels = [
       ['Harbor Town', 21, 52], ['Old Town', 31, 45], ['Farmlands', 17, 47.5],
-      ['Whisperwood', 38, 8.5], ['Frostpeak', 63, 8.8], ['Ember Dunes', 64, 52], ['Lantern Marsh', 53, 68]
+      ['Whisperwood', 38, 6.6], ['Frostpeak', 63, 8.8], ['Ember Dunes', 64, 52], ['Lantern Marsh', 53, 68]
     ];
     zoneLabels.forEach(function (z) {
       var p = mp(z[1], z[2]);
@@ -130,6 +130,32 @@
       ctx.strokeStyle = '#FFF8E6'; ctx.lineWidth = 1.4; ctx.strokeRect(p.x - 4.5, p.y - 4.5, 9, 9);
     });
 
+    // Markets, sailboats and the balloon, inked on the parchment too.
+    LR.life.stalls.forEach(function (stall) {
+      var sp = mp(stall.x, stall.y);
+      ctx.fillStyle = stall.awning;
+      ctx.beginPath();
+      ctx.moveTo(sp.x - 8, sp.y + 3); ctx.lineTo(sp.x, sp.y - 7); ctx.lineTo(sp.x + 8, sp.y + 3);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#5C3D2E'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#8A5A33'; ctx.fillRect(sp.x - 6, sp.y + 3, 12, 5);
+    });
+    LR.life.boats.forEach(function (boat) {
+      var bp = mp(boat.x, boat.y);
+      ctx.fillStyle = '#FFF8E6'; ctx.strokeStyle = '#5C3D2E'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(bp.x, bp.y - 10); ctx.lineTo(bp.x + 7, bp.y + 3); ctx.lineTo(bp.x, bp.y + 3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#8A5A33'; ctx.fillRect(bp.x - 8, bp.y + 3, 16, 4);
+    });
+    var balloonTile = state.balloon || { x: 40 + Math.sin(view.time * 0.021) * 24, y: 40 + Math.cos(view.time * 0.017) * 22 };
+    var balloonP = mp(balloonTile.x, balloonTile.y);
+    ctx.fillStyle = '#C8553D';
+    ctx.beginPath(); ctx.ellipse(balloonP.x, balloonP.y - 6, 8, 9.5, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#FFF8E6';
+    ctx.beginPath(); ctx.ellipse(balloonP.x, balloonP.y - 6, 3.4, 9.5, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#8A5A33'; ctx.fillRect(balloonP.x - 3.5, balloonP.y + 5, 7, 5);
+
     // Objective diamond + player arrow.
     var objective = LR.quests.objective(state.quest, state.player);
     if (objective) {
@@ -178,16 +204,18 @@
       ['beaconDark', 'Beacon dark'],
       ['pump', 'Fuel pump'],
       ['shard', 'Ember Shard'],
-      ['letter', 'Lost Letter']
+      ['letter', 'Lost Letter'],
+      ['market', 'Market stall'],
+      ['balloon', 'Hot-air balloon']
     ];
     legend.forEach(function (entry, i) {
-      var ey = ly2 + 36 + i * 36;
+      var ey = ly2 + 32 + i * 29;
       drawLegendIcon(ctx, entry[0], lx2 + 14, ey - 6);
       LR.hud.text(ctx, entry[1], lx2 + 40, ey, 'bold 17.5px Georgia, serif', '#3D2B23');
     });
-    LR.hud.text(ctx, 'Click the world to', lx2, ly2 + 36 + legend.length * 36 + 6,
+    LR.hud.text(ctx, 'Click the world to', lx2, ly2 + 32 + legend.length * 29 + 2,
       'italic 16px Georgia, serif', '#8A5A33');
-    LR.hud.text(ctx, 'plot a new route.', lx2, ly2 + 36 + legend.length * 36 + 28,
+    LR.hud.text(ctx, 'plot a new route.', lx2, ly2 + 32 + legend.length * 29 + 20,
       'italic 16px Georgia, serif', '#8A5A33');
   }
 
@@ -227,6 +255,18 @@
       ctx.beginPath();
       ctx.moveTo(0, -11); ctx.lineTo(7, 0); ctx.lineTo(0, 11); ctx.lineTo(-7, 0);
       ctx.closePath(); ctx.fill();
+    } else if (kind === 'market') {
+      ctx.fillStyle = '#C8553D';
+      ctx.beginPath(); ctx.moveTo(-11, 2); ctx.lineTo(0, -10); ctx.lineTo(11, 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FFF8E6';
+      ctx.beginPath(); ctx.moveTo(-4, -3.4); ctx.lineTo(0, -10); ctx.lineTo(4, -3.4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#8A5A33'; ctx.fillRect(-8, 2, 16, 7);
+    } else if (kind === 'balloon') {
+      ctx.fillStyle = '#C8553D';
+      ctx.beginPath(); ctx.ellipse(0, -4, 9, 10.5, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#FFF8E6';
+      ctx.beginPath(); ctx.ellipse(0, -4, 3.8, 10.5, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#8A5A33'; ctx.fillRect(-4, 8, 8, 6);
     } else if (kind === 'letter') {
       ctx.fillStyle = '#FFF8E6'; ctx.fillRect(-11, -7, 22, 14);
       ctx.strokeStyle = '#C8553D'; ctx.lineWidth = 1.8; ctx.strokeRect(-11, -7, 22, 14);

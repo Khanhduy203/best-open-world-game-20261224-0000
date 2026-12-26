@@ -223,8 +223,8 @@
       var pulse = 9 + Math.sin(view.time * 5) * 2;
       ctx.fillStyle = '#FFC857'; ctx.strokeStyle = '#14213D'; ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(ox, y + 20 - pulse); ctx.lineTo(ox + pulse * 0.7, y + 20);
-      ctx.lineTo(ox, y + 20 + pulse); ctx.lineTo(ox - pulse * 0.7, y + 20);
+      ctx.moveTo(ox, y + 33 - pulse * 0.62); ctx.lineTo(ox + pulse * 0.55, y + 33);
+      ctx.lineTo(ox, y + 33 + pulse * 0.62); ctx.lineTo(ox - pulse * 0.55, y + 33);
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
@@ -347,13 +347,13 @@
   // Zone banner, dialogue bar, toast, popups, control chips, interact prompt.
   function drawOverlays(ctx, view, state) {
     if (state.zoneBanner && state.zoneBannerTimer > 0) {
-      var alpha = Math.min(1, state.zoneBannerTimer / 0.6, (3.2 - state.zoneBannerTimer) / 0.4 + 0.2);
+      var alpha = state.zoneBannerTimer > 3.2 ? 1 : Math.min(1, state.zoneBannerTimer / 0.6, (3.2 - state.zoneBannerTimer) / 0.4 + 0.2);
       ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      text(ctx, state.zoneBanner, VIEW_W / 2, 182, 'bold 44px Georgia, serif', '#FFF8E6', 'center');
+      text(ctx, state.zoneBanner, VIEW_W / 2, 140, 'bold 44px Georgia, serif', '#FFF8E6', 'center');
       ctx.strokeStyle = '#FFC857'; ctx.lineWidth = 2.4;
       var w = ctx.measureText(state.zoneBanner).width;
       ctx.beginPath();
-      ctx.moveTo(VIEW_W / 2 - w / 2, 196); ctx.lineTo(VIEW_W / 2 + w / 2, 196); ctx.stroke();
+      ctx.moveTo(VIEW_W / 2 - w / 2, 154); ctx.lineTo(VIEW_W / 2 + w / 2, 154); ctx.stroke();
       ctx.restore();
     }
     if (state.quest.dialogue) {

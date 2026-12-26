@@ -123,10 +123,13 @@
     var armSwing = opts.moving ? Math.sin(opts.phase) * 5 : 1.5;
     ctx.beginPath(); ctx.moveTo(-6, -30 - bob); ctx.lineTo(-10, -18 - bob + armSwing); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(6, -30 - bob); ctx.lineTo(10, -18 - bob - armSwing); ctx.stroke();
-    // satchel
+    // satchel (oversized on the hero so the courier reads at a glance)
     if (opts.satchel) {
-      ctx.fillStyle = '#8A5A33'; ctx.fillRect(-13, -24 - bob, 9, 10);
-      ctx.fillStyle = '#FFC857'; ctx.fillRect(-10, -20 - bob, 3, 3);
+      var sw2 = opts.hero ? 13 : 9, sh2 = opts.hero ? 14 : 10;
+      ctx.fillStyle = '#8A5A33'; ctx.fillRect(-8 - sw2, -26 - bob, sw2, sh2);
+      ctx.fillStyle = '#6E4A2F'; ctx.fillRect(-8 - sw2, -26 - bob, sw2, 4.5);
+      ctx.fillStyle = '#FFF8E6'; ctx.fillRect(-6 - sw2, -20 - bob, 7, 5);
+      ctx.fillStyle = '#FFC857'; ctx.fillRect(-11, -21 - bob, 3.4, 3.4);
     }
     // head
     ctx.fillStyle = opts.skin || '#F1C27D';
@@ -150,20 +153,36 @@
     // eyes
     ctx.fillStyle = '#14213D';
     ctx.fillRect(2.5, -40 - bob, 1.8, 2.4); ctx.fillRect(-4.5, -40 - bob, 1.8, 2.4);
-    // courier scarf (the player's signature)
+    // courier scarf (the player's signature): long, bright, always flowing
     if (opts.scarf) {
-      ctx.fillStyle = '#D64545';
-      ctx.fillRect(-7, -34.5 - bob, 14, 5);
-      var flap = Math.sin(opts.phase * 1.4) * 2.5;
+      var flap = Math.sin(opts.phase * 1.6) * 3.2;
+      var tail = opts.hero ? 26 : 15;
+      ctx.fillStyle = '#B02A2A';
       ctx.beginPath();
-      ctx.moveTo(-6, -31 - bob); ctx.lineTo(-15, -26 - bob + flap); ctx.lineTo(-13, -20 - bob + flap);
-      ctx.lineTo(-5, -26 - bob); ctx.closePath(); ctx.fill();
+      ctx.moveTo(-6, -30 - bob);
+      ctx.quadraticCurveTo(-tail, -28 - bob + flap, -tail - 4, -19 - bob + flap);
+      ctx.lineTo(-tail + 3, -15 - bob + flap);
+      ctx.quadraticCurveTo(-14, -20 - bob, -5, -24 - bob);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#E23B3B';
+      ctx.fillRect(-8, -35.5 - bob, 16, 6.5);
+      ctx.fillStyle = '#FFC857'; ctx.fillRect(-8, -30.5 - bob, 16, 1.8);
     }
-    // lantern on the back
+    // lantern held high on a short pole (hero) or on the back
     if (opts.lantern) {
-      ctx.fillStyle = '#14213D'; ctx.fillRect(-15, -30 - bob, 7, 10);
-      ctx.fillStyle = '#FFC857'; ctx.fillRect(-13.6, -28.6 - bob, 4.2, 7.2);
-      ctx.fillStyle = '#FFF3C4'; ctx.fillRect(-12.6, -27.4 - bob, 2.2, 4.8);
+      var lx = opts.hero ? 13 : -15, ly = opts.hero ? -46 : -30;
+      if (opts.hero) {
+        ctx.strokeStyle = '#5C3D2E'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(8, -26 - bob); ctx.lineTo(lx + 3, ly + 2 - bob); ctx.stroke();
+      }
+      var lw = opts.hero ? 11 : 7, lh = opts.hero ? 15 : 10;
+      ctx.fillStyle = '#14213D'; ctx.fillRect(lx, ly - bob, lw, lh);
+      ctx.fillStyle = '#FFC857'; ctx.fillRect(lx + 1.8, ly + 1.8 - bob, lw - 3.6, lh - 3.6);
+      ctx.fillStyle = '#FFF3C4'; ctx.fillRect(lx + lw / 2 - 1.6, ly + 3.4 - bob, 3.2, lh - 6.8);
+      ctx.fillStyle = '#C8553D';
+      ctx.beginPath();
+      ctx.moveTo(lx - 2, ly - bob); ctx.lineTo(lx + lw + 2, ly - bob);
+      ctx.lineTo(lx + lw / 2, ly - 5 - bob); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }

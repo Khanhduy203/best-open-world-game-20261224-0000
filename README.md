@@ -1,4 +1,4 @@
-# Lanternroad: Courier of the Ember Isles — Open-World Isometric Delivery Adventure with Live Minimap Routes, Day/Night Cycle, Rideable Scooter, 12 Landmarks & Quest Chain
+# Lanternroad: Courier of the Ember Isles — Open-World Isometric Delivery Adventure with Hot-Air Balloon, Sailboats, Pet Fox, Market Towns, Live A* Routes, Scooter & 6 Beacons
 
 [![make.fun bounty](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/Khanhduy203/best-open-world-game-20261224-0000/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
@@ -12,10 +12,10 @@ Beacons must burn again — ride the Lanternroad, deliver the satchel, collect
 the Lantern Oil, rekindle every beacon, and bring the flame home to the
 Shrine of the First Lantern.
 
-![Harbor Town at golden hour — Harbormaster Ines, the Ember scooter, and the cyan route to the Great Bridge](screenshots/1-harbor.jpg)
+![Harbor Town at golden hour — the courier and pet fox, market stalls, a sailboat, the Ember Isles balloon and the cyan route](screenshots/1-harbor.jpg)
 ![Parchment map of the Ember Isles over the live Old Town](screenshots/2-map.jpg)
-![Riding the Ember scooter across the Great Bridge in rainy dusk](screenshots/3-bridge.jpg)
-![Night at the Stone Circle — the fourth beacon lit](screenshots/4-beacon.jpg)
+![Riding the Ember scooter across the Great Bridge in rainy dusk, route ribbon on the deck, sailboat below](screenshots/3-bridge.jpg)
+![Night at the Stone Circle — beacon beam, crescent moon, grey wolves at the treeline](screenshots/4-beacon.jpg)
 
 ## How to play
 
@@ -68,7 +68,13 @@ Ranger Lookout, 24 Ember Shards and 8 Lost Letters scattered across the isle.
   night tint capped so the world stays readable, lantern/lamp/beacon glow,
   fireflies, clear/cloudy/rain weather with streaking rain.
 - **Living isle** — 16 wandering villagers, 5 story NPCs, seagulls over the
-  harbor, deer by the river, sheep, goats, and wolf eyes at the treeline.
+  harbor, deer on the riverbanks, sheep, goats, and grey wolves with amber
+  eyes at the treeline.
+- **Balloon, boats, markets, pet fox** — a striped hot-air balloon drifts
+  over the isle trailing its EMBER ISLES banner, four sailboats work the
+  harbor, river and shallows, market stalls with striped awnings and string
+  lights crowd Harbor Town and Old Town, and your red-scarfed pet fox trots
+  at your heel everywhere (all inked on the parchment map too).
 - **HUD built to be read** — 240px circular minimap with route and landmark
   icons, quest tracker with distance, compass strip with objective marker,
   health/stamina/fuel bars, 6-slot inventory, collectible counters, zone
@@ -81,6 +87,7 @@ Ranger Lookout, 24 Ember Shards and 8 Lost Letters scattered across the isle.
 Classic scripts under `game/src/` (works from `file://`), one system per file:
 `world.js` (seeded generation), `route.js` (A\*), `render.js` (isometric
 renderer + landmarks), `entities.js` (NPCs/animals), `vehicle.js` (scooter),
-`quests.js` (quest chain), `hud.js`, `map.js`, `daycycle.js`, `shots.js`
+`quests.js` (quest chain), `life.js` (balloon/boats/markets/pet/wolves),
+`hud.js`, `map.js`, `daycycle.js`, `shots.js`
 (deterministic `?shot=1..4` staging) and `main.js` (state/input/loop).
 `main.ts` packages the game and builds the make.fun dossier.
